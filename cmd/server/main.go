@@ -24,6 +24,7 @@ func main() {
 
 	customerRepository := customer.NewMySQLRepository(db)
 	customerService := customer.NewService(customerRepository)
+	customerHandler := customer.NewHandler(customerService)
 
 	_ = customerService
 
@@ -33,6 +34,11 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("OK"))
 	})
+
+	mux.HandleFunc(
+		"POST /customers",
+		customerHandler.Create,
+	)
 
 	log.Println("server started on :8080")
 
