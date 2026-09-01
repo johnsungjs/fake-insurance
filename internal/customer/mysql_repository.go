@@ -3,6 +3,9 @@ package customer
 import (
 	"context"
 	"database/sql"
+	"errors"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 type MySQLRepository struct {
@@ -32,6 +35,11 @@ func (r *MySQLRepository) Create(
 	)
 
 	if err != nil {
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return ErrEmailAlreadyUsed
+			}
+		}
 		return err
 	}
 
@@ -70,6 +78,9 @@ func (r *MySQLRepository) FindByID(
 	)
 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrCustomerNotFound
+		}
 		return nil, err
 	}
 
